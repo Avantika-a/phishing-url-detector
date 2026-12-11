@@ -116,7 +116,7 @@ The web app can look up a domain's age live and show it next to the verdict. It 
 ## 4. Try it
 
 ```bash
-pip install -r requirements.txt          # CPU PyTorch: pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements-dev.txt      # everything; requirements.txt alone is enough for the web app
 python scripts/download_data.py          # PhiUSIIL, Phishing.Database, Tranco (about 130 MB)
 python src/shortcut_audit.py
 python src/data.py

@@ -1,0 +1,9 @@
+# Everything in requirements.txt plus what training, plots, the API and the tests use.
+# The results in the README were produced on Python 3.12 with numpy 1.26.4, pandas 2.1.3 and pyarrow 14.0.1.
+-r requirements.txt
+pyarrow>=14.0.1
+matplotlib>=3.9.0
+fastapi==0.167.0
+uvicorn==0.56.0
+httpx
+pytest
