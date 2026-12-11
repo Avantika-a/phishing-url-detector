@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+# downloaded and derived data: rebuild with scripts/download_data.py and src/data.py
+data/raw/
+data/processed/
+# per-host prediction files are large; metrics.json keeps every number
+results/*.parquet
+
+.claude/

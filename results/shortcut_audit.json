@@ -1,0 +1,39 @@
+{
+  "rows": 235795,
+  "phishing_share": 0.42810492164804176,
+  "rules": {
+    "URL has a path": {
+      "accuracy": 0.6935,
+      "share_of_phishing_caught": 0.2842,
+      "share_of_legit_flagged": 0.0
+    },
+    "URL does not start with https://www.": {
+      "accuracy": 0.9896,
+      "share_of_phishing_caught": 0.9757,
+      "share_of_legit_flagged": 0.0
+    },
+    "has a path OR does not start with https://www.": {
+      "accuracy": 0.9956,
+      "share_of_phishing_caught": 0.9897,
+      "share_of_legit_flagged": 0.0
+    }
+  },
+  "models_random_split": {
+    "all 50 published features (URL + page content)": {
+      "accuracy": 1.0,
+      "roc_auc": 1.0
+    },
+    "URLSimilarityIndex alone": {
+      "accuracy": 0.9968,
+      "roc_auc": 0.9963
+    },
+    "LineOfCode alone (page size)": {
+      "accuracy": 0.9614,
+      "roc_auc": 0.993
+    },
+    "IsHTTPS alone": {
+      "accuracy": 0.7891,
+      "roc_auc": 0.7536
+    }
+  }
+}
