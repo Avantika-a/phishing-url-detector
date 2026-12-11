@@ -15,6 +15,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
+from domain_age import age_days, rdap_registration  # noqa: E402
 from serving import Detector  # noqa: E402
 from urlfeatures import normalise_host  # noqa: E402
 
@@ -25,6 +26,11 @@ COLOURS = {"SAFE": "#2E7D32", "SUSPICIOUS": "#E09F00", "PHISHING": "#C62828"}
 @st.cache_resource
 def load_detector() -> Detector:
     return Detector()
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def cached_registration(domain: str) -> str | None:
+    return rdap_registration(domain)
 
 
 @st.cache_data
@@ -78,6 +84,22 @@ with tab1:
             st.subheader("Warning signs found")
             st.write("\n".join(f"- {x}" for x in r) if r else "None of the rule-based warning signs apply. "
                      "The score comes from the model's learned character patterns.")
+            reg = res["registered_domain"]
+            if not res["allowlisted"] and not reg.replace(".", "").isdigit():
+                if st.checkbox(f"Look up when `{reg}` was registered (RDAP, the successor of WHOIS)"):
+                    with st.spinner("Asking the domain registry..."):
+                        iso = cached_registration(reg)
+                    days = age_days(iso)
+                    if days is None:
+                        st.write(f"No public registration record found for `{reg}` (common for some country domains "
+                                 "and for subdomains on hosting platforms).")
+                    elif days < 90:
+                        st.error(f"⚠️ `{reg}` was registered only **{days:.0f} days ago** ({iso[:10]}). "
+                                 "Most phishing domains are weeks old; most legitimate sites are years old.")
+                    else:
+                        st.success(f"`{reg}` was registered on {iso[:10]}, about **{days / 365:.1f} years ago**.")
+                    st.caption("Domain age is shown as extra context and does not change the model score. "
+                               "See the README for how much it would add.")
             st.caption(f"Bands: SAFE ≤ {m.t_safe:.3f} < SUSPICIOUS < {m.t_phish:.3f} ≤ PHISHING, chosen so that "
                        "on validation data at least 97% of PHISHING verdicts were phishing and 97% of SAFE verdicts were legitimate.")
 
@@ -109,7 +131,14 @@ with tab3:
                      "real subdomains flagged": r["tranco_subdomain"]["false_positive_rate"]})
     st.subheader("External test: sites never seen in training")
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-    for img in ("external_v1_vs_v2.png", "roc_external.png", "calibration.png", "score_bands.png", "feature_importance.png"):
+    if (ROOT / "results" / "domain_age_study.json").exists():
+        D = load_json("domain_age_study.json")
+        st.subheader("Would domain age help?")
+        st.write(f"On {D['n']:,} external-test domains (5-fold cross-validated), ROC-AUC goes from "
+                 f"{D['models']['model score only']['roc_auc']:.3f} with the model alone to "
+                 f"{D['models']['model score + domain age']['roc_auc']:.3f} with the domain's registration age added.")
+    for img in ("external_v1_vs_v2.png", "roc_external.png", "calibration.png", "score_bands.png",
+                "domain_age.png", "feature_importance.png"):
         if (ROOT / "images" / img).exists():
             st.image(str(ROOT / "images" / img))
 
