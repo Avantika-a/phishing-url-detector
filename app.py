@@ -131,12 +131,16 @@ with tab3:
                      "real subdomains flagged": r["tranco_subdomain"]["false_positive_rate"]})
     st.subheader("External test: sites never seen in training")
     st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-    if (ROOT / "results" / "domain_age_study.json").exists():
-        D = load_json("domain_age_study.json")
+    if (ROOT / "results" / "domain_age_fair.json").exists():
+        D = load_json("domain_age_fair.json")
+        g = D["auc_gain_from_age"]
         st.subheader("Would domain age help?")
-        st.write(f"On {D['n']:,} external-test domains (5-fold cross-validated), ROC-AUC goes from "
-                 f"{D['models']['model score only']['roc_auc']:.3f} with the model alone to "
-                 f"{D['models']['model score + domain age']['roc_auc']:.3f} with the domain's registration age added.")
+        st.write(f"On {D['n']:,} external-test domains with a registration record (5-fold cross-validated), "
+                 f"ROC-AUC goes from {D['models']['model score only']['roc_auc']:.3f} with the model alone to "
+                 f"{D['models']['model score + domain age']['roc_auc']:.3f} with registration age added "
+                 f"(gain {g['mean']:+.3f}, 95% CI {g['95ci'][0]:+.3f} to {g['95ci'][1]:+.3f}). "
+                 f"{D['share_younger_than_1_year']['phishing']:.0%} of phishing domains were under a year old, "
+                 f"against {D['share_younger_than_1_year']['legitimate']:.0%} of legitimate ones.")
     for img in ("external_v1_vs_v2.png", "roc_external.png", "calibration.png", "score_bands.png",
                 "domain_age.png", "feature_importance.png"):
         if (ROOT / "images" / img).exists():

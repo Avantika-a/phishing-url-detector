@@ -1,0 +1,43 @@
+{
+ "n": 1069,
+ "phishing": 279,
+ "legitimate": 790,
+ "median_age_years": {
+  "phishing": 6.6,
+  "legitimate": 14.1
+ },
+ "share_younger_than_1_year": {
+  "phishing": 0.1828,
+  "legitimate": 0.0557
+ },
+ "models": {
+  "model score only": {
+   "roc_auc": 0.7251,
+   "roc_auc_95ci": [
+    0.6918,
+    0.7586
+   ]
+  },
+  "domain age only": {
+   "roc_auc": 0.7255,
+   "roc_auc_95ci": [
+    0.6927,
+    0.7586
+   ]
+  },
+  "model score + domain age": {
+   "roc_auc": 0.7646,
+   "roc_auc_95ci": [
+    0.7333,
+    0.7958
+   ]
+  }
+ },
+ "auc_gain_from_age": {
+  "mean": 0.0395,
+  "95ci": [
+   0.0182,
+   0.0628
+  ]
+ }
+}

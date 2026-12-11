@@ -1,0 +1,64 @@
+{
+ "lookup_status_by_label (1=phishing)": {
+  "0": {
+   "error": 22,
+   "no_rdap": 187,
+   "not_found": 1,
+   "ok": 790
+  },
+  "1": {
+   "error": 22,
+   "no_rdap": 151,
+   "not_found": 548,
+   "ok": 279
+  }
+ },
+ "n": 1956,
+ "phishing": 978,
+ "legitimate": 978,
+ "rdap_coverage": {
+  "phishing": 0.2853,
+  "legitimate": 0.8078
+ },
+ "median_age_days": {
+  "phishing": 2395.9358564814816,
+  "legitimate": 5152.684583333334
+ },
+ "share_registered_last_90_days": {
+  "phishing": 0.0789,
+  "legitimate": 0.0152
+ },
+ "models": {
+  "model score only": {
+   "roc_auc": 0.8202,
+   "roc_auc_95ci": [
+    0.8023,
+    0.8374
+   ],
+   "false_positive_rate_at_80pct_recall": 0.3569
+  },
+  "domain age only": {
+   "roc_auc": 0.8069,
+   "roc_auc_95ci": [
+    0.7883,
+    0.8279
+   ],
+   "false_positive_rate_at_80pct_recall": 0.2536
+  },
+  "model score + domain age": {
+   "roc_auc": 0.8818,
+   "roc_auc_95ci": [
+    0.8677,
+    0.8963
+   ],
+   "false_positive_rate_at_80pct_recall": 0.183
+  }
+ },
+ "auc_gain_from_age": {
+  "mean": 0.0617,
+  "95ci": [
+   0.0484,
+   0.075
+  ]
+ }
+}

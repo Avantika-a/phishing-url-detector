@@ -198,7 +198,7 @@ def plot(sample) -> None:
     bins = np.logspace(0, np.log10(15000), 40)
     for y, name, c in ((0, "Legitimate", SERIES[0]), (1, "Phishing", SERIES[1])):
         a = sample.loc[(sample.y == y) & sample.age_days.notna(), "age_days"].clip(lower=1)
-        ax.hist(a, bins=bins, color=c, alpha=0.75, label=f"{name} (median {a.median():,.0f} days)",
+        ax.hist(a, bins=bins, color=c, alpha=0.75, label=f"{name} (median {a.median() / 365.25:.1f} years)",
                 weights=np.full(len(a), 100 / len(a)))
     ax.set_xscale("log")
     ax.set_xticks([1, 7, 30, 365, 3650], ["1 day", "1 week", "1 month", "1 year", "10 years"])
@@ -207,7 +207,7 @@ def plot(sample) -> None:
     ax.legend(loc="upper center")
     ax.set_title("Age of phishing vs legitimate domains in the external test")
     finish(fig, ROOT / "images/domain_age.png",
-           "Registration dates from RDAP. Legitimate domains are Tranco top-100k sites, which skew old.")
+           "Domains with a registration record (RDAP). Legitimate ones are Tranco top-100k sites, which skew old.")
 
 
 if __name__ == "__main__":

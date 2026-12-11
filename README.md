@@ -85,6 +85,34 @@ A model trained on PhiUSIIL alone flags **90% of real subdomains** such as `docs
 
 Real filters do not score `google.com` from scratch. The API and app mark the **9,923 most popular registered domains** (Tranco top 10k, minus any whose bare domain is in the phishing feed) as SAFE. Phishing on `anything.weebly.com` is still scored, because shared-hosting subdomains count as separate sites. With the allowlist on the external test ([src/allowlist.py](src/allowlist.py)), the share of popular domains given a PHISHING verdict falls from 3.2% to 2.8%, and real subdomains from 12.5% to 7.4%. No phishing host is allowlisted. These are reported separately from the model-only numbers above, which stay the honest estimate.
 
+### Beyond the hostname: does domain age help?
+
+The hostname is only one signal. To measure how much a second one adds, [src/domain_age.py](src/domain_age.py) looked up the registration date of 2,000 external-test domains through **RDAP** (the successor of WHOIS). It asks each registry's own server, as listed in IANA's bootstrap file, at a polite rate. Shared-hosting sites were excluded, because the age of `weebly.com` says nothing about a site on it.
+
+What the lookups returned:
+
+| | Phishing | Legitimate |
+|---|---|---|
+| Registration date found | 279 | 790 |
+| **Not found: domain already deleted or taken down** | **548** | 1 |
+| TLD has no public RDAP (e.g. `.de`, `.io`) | 151 | 187 |
+| Lookup refused or failed (dropped) | 22 | 22 |
+
+More than half of the phishing domains had already disappeared from their registries, so "no record" mostly means "taken down after it was reported". A model can't know that while an attack is live. The fair comparison therefore uses **only domains with a registration date** (279 phishing, 790 legitimate), with 5-fold cross-validated logistic regression on the model score and log-age ([src/domain_age_fair.py](src/domain_age_fair.py)):
+
+| On domains with a registration date | ROC-AUC (95% CI) |
+|---|---|
+| Hostname model score only | 0.725 (0.692–0.759) |
+| Domain age only | 0.726 (0.693–0.759) |
+| **Model score + domain age** | **0.765 (0.733–0.796)** |
+| Gain from adding age | **+0.040 (+0.018 to +0.063)** |
+
+18% of these phishing domains were under a year old, against 6% of legitimate ones. Age is about as informative as the whole hostname model on this subset, and the two together are clearly better than either alone. The subset is harder than the full test (AUC 0.725 vs 0.897): phishing domains that survive long enough to be looked up tend to be older, often compromised, sites. If "not found" is included as a feature, the gain rises to +0.062, but that figure is inflated by takedowns and is an upper bound. Legitimate test domains come from the Tranco top 100k and skew old, so real-world gains would be smaller.
+
+The web app can look up a domain's age live and show it next to the verdict. It is shown as context and does not change the model score.
+
+![Domain age](images/domain_age.png)
+
 ## 4. Try it
 
 ```bash
@@ -94,6 +122,8 @@ python src/shortcut_audit.py
 python src/data.py
 python src/train.py                      # about 25 min on a laptop CPU
 python src/allowlist.py
+python src/domain_age.py                 # about 16 min of polite RDAP lookups (cached)
+python src/domain_age_fair.py
 python src/plots.py
 pytest -q
 ```
@@ -124,7 +154,7 @@ Endpoints: `GET /health`, `POST /predict {url}` and `POST /predict/batch {urls: 
 
 ## 5. Limitations
 
-- **Hostname only.** Phishing pages on legitimate platforms (`sites.google.com/...`, `docs.google.com/forms/...`) or on hacked sites look clean by name and are out of scope. A full system would add page content, certificates, domain age and reputation feeds.
+- **Hostname only.** Phishing pages on legitimate platforms (`sites.google.com/...`, `docs.google.com/forms/...`) or on hacked sites look clean by name and are out of scope. Domain age is measured as an add-on (it helps, +0.04 AUC) but is not part of the served score. A full system would also add page content, certificates and reputation feeds.
 - **Label noise.** Phishing.Database is crowd-sourced and contains some parked or benign domains. Tranco ranks popularity, not safety.
 - **Many SUSPICIOUS verdicts.** At 97% precision targets, about 65% of external hosts fall in the middle band. Lowering the targets trades fewer SUSPICIOUS verdicts for more errors.
 - **Time.** PhiUSIIL dates from 2023 and the external phishing domains are from December 2026. Phishing patterns drift, so the model should be retrained regularly.
@@ -141,6 +171,8 @@ src/charcnn.py             character-level CNN (PyTorch)
 src/model.py               blend, calibration and verdict bands
 src/train.py               all experiments, writing results/metrics.json
 src/allowlist.py           known-good list and its effect
+src/domain_age.py          RDAP registration-date lookups and the domain-age study
+src/domain_age_fair.py     the same comparison restricted to domains with a registration record
 src/serving.py             scoring shared by the API and the app
 src/plots.py               figures in images/
 api/main.py                FastAPI service
