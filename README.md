@@ -2,6 +2,8 @@
 
 Scores a URL's hostname as **SAFE**, **SUSPICIOUS** or **PHISHING** and explains why. It combines three models (LightGBM on 30 lexical features, a character n-gram logistic regression and a character-level CNN), applies isotonic calibration, and is served through a **FastAPI REST API** and a **Streamlit web app**.
 
+**Live demo: [phishing-url-detector-ek6jpujow55uirrembuex6.streamlit.app](https://phishing-url-detector-ek6jpujow55uirrembuex6.streamlit.app)** (free hosting; if it has been idle, it takes a minute to wake up)
+
 The main finding: the usual benchmark for this task can be "solved" by one line about the URL's format. This project removes that shortcut and reports how the model does on sites it has never seen.
 
 ![External test](images/external_v1_vs_v2.png)
